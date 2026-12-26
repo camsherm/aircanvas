@@ -1,0 +1,219 @@
+html:has(#first-visit[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#first-visit {
+  --bg: #fff;
+  --ink: #17171a;
+  --sub: #57585f;
+  --tint: #19191b;
+  --contrast: #fff;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  width: min(390px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 34px - env(safe-area-inset-bottom));
+  color: var(--ink);
+  background: var(--bg);
+  text-align: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow:
+    0 22px 88px #0003,
+    0 2px 8px #0001;
+  font:
+    400 16px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  letter-spacing: normal;
+  isolation: isolate;
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+#first-visit::backdrop {
+  background: rgba(19, 19, 23, 0.36);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+#first-visit * {
+  box-sizing: border-box;
+}
+#first-visit .fv-art {
+  height: clamp(145px, 25dvh, 208px);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+#first-visit .fv-art > * {
+  grid-area: 1/1;
+  display: block;
+  position: absolute;
+  max-width: none;
+  object-fit: cover;
+}
+#first-visit .fv-copy {
+  padding: 22px 28px 23px;
+}
+#first-visit .fv-brand {
+  color: var(--sub);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.22px;
+}
+#first-visit h2 {
+  color: inherit;
+  margin: 5px 0 10px;
+  font:
+    650 30px/1.09 -apple-system,
+    BlinkMacSystemFont,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  letter-spacing: -1.1px;
+  text-wrap: balance;
+}
+#first-visit p {
+  margin: 0;
+  color: var(--sub);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.42;
+  letter-spacing: -0.2px;
+  text-wrap: pretty;
+}
+#first-visit .fv-options {
+  display: grid;
+  gap: 4px;
+  margin-top: 24px;
+}
+#first-visit button {
+  background: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 30px;
+  min-height: 46px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+  letter-spacing: -0.22px;
+  text-transform: none;
+  touch-action: manipulation;
+}
+#first-visit .fv-options button:first-child {
+  background: var(--tint);
+  color: var(--contrast);
+  min-height: 50px;
+}
+#first-visit button[data-skip] {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  min-width: 58px;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+}
+#first-visit #fv-title:focus {
+  outline: none;
+}
+#first-visit button:focus-visible {
+  outline: 3px solid #368df8;
+  outline-offset: 2px;
+}
+#first-visit button:active {
+  opacity: 0.78;
+}
+#first-visit[data-app='aircanvas'] {
+  --bg: #faf9f4;
+  --ink: #2b2a25;
+  --sub: #625f57;
+  --tint: #37362e;
+}
+#first-visit[data-app='aircanvas'] img {
+  width: 100%;
+  height: 100%;
+  object-position: center 57%;
+}
+#first-visit[data-app='aircanvas'] .fv-art {
+  mask-image: linear-gradient(black 75%, transparent);
+}
+#first-visit[data-app='aircanvas'] .fv-copy {
+  padding-top: 8px;
+}
+@media (max-width: 520px) {
+  #first-visit {
+    margin: auto auto max(12px, env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+    border-radius: 26px;
+  }
+  #first-visit .fv-copy {
+    padding: 20px 22px 16px;
+  }
+  #first-visit h2 {
+    font-size: 28px;
+  }
+}
+@media (max-height: 640px) {
+  #first-visit .fv-art {
+    height: 130px;
+  }
+  #first-visit h2 {
+    font-size: 25px;
+  }
+  #first-visit .fv-copy {
+    padding: 14px 20px;
+  }
+  #first-visit p {
+    font-size: 15px;
+  }
+  #first-visit .fv-options {
+    margin-top: 15px;
+  }
+}
+@media (max-height: 480px) and (min-width: 520px) {
+  #first-visit[open] {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    width: min(630px, calc(100vw - 32px));
+    margin: auto;
+  }
+  #first-visit .fv-art {
+    height: 100%;
+  }
+  #first-visit .fv-copy {
+    padding: 20px 22px 12px;
+  }
+  #first-visit button[data-skip] {
+    left: 6px;
+    right: auto;
+    top: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #first-visit[open] {
+    animation: fv-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes fv-in {
+    from {
+      transform: translateY(12px);
+      opacity: 0.35;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}

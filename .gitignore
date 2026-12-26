@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+.vite/
+.cache/
+*.log
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+.npmrc
+.openai/
+.vercel/
+.wrangler/
+# User art and optional model files must stay local.
+*.aircanvas
+*.task
+*.tflite
+*.wasm
+public/models/
+public/wasm/

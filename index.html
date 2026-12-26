@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#e9e6e1" />
+    <meta
+      name="description"
+      content="Draw in 3D with touch, a mouse or hand tracking. Shape ribbons, adjust their motion and save your sculpture."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>AirCanvas — 3D drawing studio</title>
+    <link rel="stylesheet" href="/first-visit.css" />
+  </head>
+  <body>
+    <canvas
+      id="studio"
+      aria-label="Interactive three-dimensional drawing canvas. Drag to draw. Choose Move to pull ribbons, or Orbit to rotate."
+      tabindex="0"
+    ></canvas>
+    <div class="ambient" aria-hidden="true"></div>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#studio" aria-label="Focus the AirCanvas studio">
+          <span class="brand-mark"
+            ><svg viewBox="0 0 40 40" fill="none">
+              <path
+                d="M11 26C2 19 19 4 27 12s-6 24-14 17S18 6 26 12s-4 20-10 15"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+              /></svg
+          ></span>
+          <span>AirCanvas<span class="byline">3D drawing studio</span></span>
+        </a>
+        <div class="header-actions">
+          <button
+            class="icon-button glass"
+            id="collection-open"
+            aria-label="Your collection"
+            data-tip="Your collection"
+          >
+            <i data-lucide="layout-grid"></i>
+          </button>
+          <button
+            class="icon-button glass"
+            id="camera-toggle"
+            aria-label="Start hand tracking"
+            aria-pressed="false"
+            data-tip="Hand tracking"
+          >
+            <i data-lucide="hand"></i>
+          </button>
+          <button
+            class="icon-button glass"
+            id="sound"
+            aria-label="Turn sound on"
+            aria-pressed="false"
+            data-tip="Sound"
+          >
+            <i data-lucide="volume-x"></i>
+          </button>
+          <button
+            class="icon-button glass"
+            id="help"
+            aria-label="How to use AirCanvas"
+            data-tip="A quick tour"
+          >
+            <i data-lucide="circle-help"></i>
+          </button>
+          <button class="export-button glass" id="export" aria-label="Export">
+            <i data-lucide="share"></i><span>Export</span>
+          </button>
+        </div>
+      </header>
+      <main>
+        <section class="intro" aria-label="Welcome">
+          <h1><span id="sample-name">Bloom</span></h1>
+          <div class="start-actions">
+            <button id="blank-start"><i data-lucide="plus"></i>Blank canvas</button>
+            <button id="camera-start" class="camera-start"><i data-lucide="hand"></i>Use camera</button>
+          </div>
+          <div class="camera-caption" id="camera-caption" role="status"></div>
+        </section>
+        <div id="brush-hint" aria-hidden="true" hidden>
+          <svg viewBox="0 0 180 60" fill="none">
+            <path d="M12 42C60 -14 106 77 168 15" stroke-linecap="round" /></svg
+          ><span>Drag to draw</span>
+        </div>
+        <nav class="tool-rail glass" aria-label="Drawing tools">
+          <button
+            class="tool active"
+            data-tool="draw"
+            aria-label="Draw"
+            aria-pressed="true"
+            data-tip="Draw · D"
+          >
+            <i data-lucide="pencil-line"></i>
+          </button>
+          <button
+            class="tool"
+            data-tool="move"
+            aria-label="Move ribbons"
+            aria-pressed="false"
+            data-tip="Move · M"
+          >
+            <i data-lucide="hand"></i>
+          </button>
+          <button
+            class="tool"
+            data-tool="orbit"
+            aria-label="Orbit view"
+            aria-pressed="false"
+            data-tip="Orbit · O"
+          >
+            <i data-lucide="orbit"></i>
+          </button>
+          <span class="rail-divider"></span>
+          <button class="tool" id="undo" aria-label="Undo" data-tip="Undo · ⌘Z">
+            <i data-lucide="undo-2"></i>
+          </button>
+          <button class="tool" id="redo" aria-label="Redo" data-tip="Redo · ⇧⌘Z">
+            <i data-lucide="redo-2"></i>
+          </button>
+          <button class="tool" id="clear" aria-label="New canvas" data-tip="New canvas">
+            <i data-lucide="plus"></i>
+          </button>
+        </nav>
+        <aside class="physics glass collapsed" id="physics-panel" aria-label="Physics controls">
+          <button
+            id="physics-heading"
+            class="panel-heading"
+            aria-expanded="false"
+            aria-controls="physics-options"
+          >
+            <span class="panel-symbol"><i data-lucide="wind"></i></span><span>Motion</span
+            ><i data-lucide="chevron-down" class="collapse-icon"></i>
+          </button>
+          <div class="physics-body" id="physics-options">
+            <div class="setting-label">
+              <label for="gravity">Gravity</label><output for="gravity" id="gravity-value">Weightless</output>
+            </div>
+            <input id="gravity" type="range" min="0" max="100" value="0" aria-label="Gravity" />
+            <div class="range-ends"><span>Float</span><span>Fall</span></div>
+            <div class="setting-label breeze-label">
+              <label for="wind">Breeze</label><output for="wind" id="wind-value">Gentle</output>
+            </div>
+            <input id="wind" type="range" min="0" max="200" value="28" aria-label="Breeze" />
+            <div class="setting-row">
+              <span><i data-lucide="activity"></i> Animate</span
+              ><button
+                class="switch on"
+                id="motion"
+                role="switch"
+                aria-checked="true"
+                aria-label="Animate physics"
+              >
+                <span></span>
+              </button>
+            </div>
+            <button id="nudge" class="nudge"><i data-lucide="wind"></i> Nudge</button>
+          </div>
+        </aside>
+        <div class="scene-caption" id="scene-caption">
+          <span class="caption-line"></span><span id="art-title">Bloom</span><span class="caption-dot">·</span
+          ><span id="art-meta">Silk ribbons</span>
+        </div>
+        <div class="camera-preview glass" id="camera-preview" hidden>
+          <span class="tracking-status" id="tracking-status">Finding your hands…</span
+          ><button id="camera-stop" aria-label="Stop camera"><i data-lucide="x"></i></button>
+        </div>
+        <div class="hand-cursor" id="hand-cursor" hidden></div>
+        <div class="hand-cursor secondary" id="hand-cursor-secondary" hidden></div>
+      </main>
+      <footer class="bottom-area">
+        <div class="preset-bar" aria-label="Starting sculptures">
+          <button class="preset selected" data-preset="bloom" aria-pressed="true">Bloom</button
+          ><button class="preset" data-preset="orbit" aria-pressed="false">Orbit</button
+          ><button class="preset" data-preset="wave" aria-pressed="false">Flow</button
+          ><span class="preset-separator"></span
+          ><button id="symmetry-open" class="symmetry-chip" aria-haspopup="dialog">
+            <i data-lucide="git-fork"></i><span id="symmetry-label">Freehand</span
+            ><i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+        <div class="dock glass">
+          <div class="material-selector" role="group" aria-label="Brush material">
+            <button
+              class="material active"
+              data-material="silk"
+              aria-label="Silk ribbon"
+              aria-pressed="true"
+              data-tip="Silk"
+            >
+              <span class="material-ribbon"></span></button
+            ><button
+              class="material"
+              data-material="light"
+              aria-label="Light trail"
+              aria-pressed="false"
+              data-tip="Light"
+            >
+              <i data-lucide="sparkle"></i></button
+            ><button
+              class="material"
+              data-material="pearl"
+              aria-label="Pearl strand"
+              aria-pressed="false"
+              data-tip="Pearl"
+            >
+              <span class="material-pearl"></span>
+            </button>
+          </div>
+          <span class="dock-divider"></span>
+          <div class="palette" role="group" aria-label="Ribbon color">
+            <button
+              class="swatch selected"
+              data-color="#eaa579"
+              style="--swatch: #eaa579"
+              aria-label="Apricot"
+              aria-pressed="true"
+            ></button
+            ><button
+              class="swatch"
+              data-color="#e5c8a3"
+              style="--swatch: #e5c8a3"
+              aria-label="Champagne"
+              aria-pressed="false"
+            ></button
+            ><button
+              class="swatch"
+              data-color="#9caed9"
+              style="--swatch: #9caed9"
+              aria-label="Periwinkle"
+              aria-pressed="false"
+            ></button
+            ><button
+              class="swatch"
+              data-color="#8ebfb6"
+              style="--swatch: #8ebfb6"
+              aria-label="Sea glass"
+              aria-pressed="false"
+            ></button
+            ><button
+              class="swatch"
+              data-color="#d590a8"
+              style="--swatch: #d590a8"
+              aria-label="Rose"
+              aria-pressed="false"
+            ></button
+            ><button
+              class="swatch"
+              data-color="#f8f3e8"
+              style="--swatch: #f8f3e8"
+              aria-label="Pearl white"
+              aria-pressed="false"
+            ></button>
+          </div>
+          <span class="dock-divider"></span>
+          <div class="brush-size">
+            <label for="width">Size <output id="width-value" for="width">5</output></label
+            ><input id="width" type="range" min="2" max="12" value="5" aria-label="Brush width" /><i
+              data-lucide="circle"
+            ></i>
+          </div>
+          <span class="dock-divider environment-divider"></span>
+          <button
+            class="environment"
+            id="environment"
+            aria-label="Switch to dusk environment"
+            data-tip="Change the atmosphere"
+          >
+            <i data-lucide="sun"></i>
+          </button>
+        </div>
+        <div class="save-indicator" id="save-status" role="status" aria-live="polite">Saved</div>
+        <div class="footer-meta">
+          <span id="input-hint"
+            ><span class="hint-dot"></span>Drag to draw
+            <span class="desktop-hint">&nbsp;·&nbsp; Shift to orbit &nbsp;·&nbsp; Scroll to zoom</span></span
+          ><button id="reset-view">Recenter <i data-lucide="scan"></i></button>
+        </div>
+      </footer>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <output id="diagnostics" hidden aria-hidden="true"></output>
+    <dialog
+      id="first-visit"
+      data-app="aircanvas"
+      aria-labelledby="fv-title"
+      aria-describedby="fv-description"
+    >
+      <div class="fv-art" aria-hidden="true"><img src="/bloom.jpg" alt="" draggable="false" /></div>
+      <div class="fv-copy">
+        <div class="fv-brand">AirCanvas</div>
+        <h2 id="fv-title" tabindex="-1" autofocus>Draw in three dimensions</h2>
+        <p id="fv-description">
+          Drag to draw a ribbon. Move reshapes it and Orbit turns the view. Try Mirror to draw two ribbons at
+          once.
+        </p>
+        <form method="dialog" class="fv-options"><button>Start drawing</button></form>
+      </div>
+    </dialog>
+    <dialog id="camera-setup" class="modal glass" aria-labelledby="camera-title">
+      <button type="button" class="modal-close icon-button" aria-label="Close camera setup">
+        <i data-lucide="x"></i>
+      </button>
+      <span class="modal-emblem"><i data-lucide="hand"></i></span>
+      <h2 id="camera-title">Draw with your hands</h2>
+      <p class="modal-sub">
+        Choose Google’s Hand Landmarker model (float16 v1) to enable pinch gestures. See the README for the
+        model link. You can always draw without a camera.
+      </p>
+      <p class="privacy-note">
+        The model stays in this tab. Video is processed on your device. No audio is requested.
+      </p>
+      <input type="file" id="hand-model" accept=".task" aria-label="Hand Landmarker model" hidden />
+      <p class="modal-sub" id="model-status" role="status"></p>
+      <button type="button" class="primary-button" id="camera-choose">Choose .task file</button>
+      <button type="button" class="primary-button" id="camera-confirm" hidden>Enable camera</button>
+    </dialog>
+    <dialog id="help-dialog" class="modal glass" aria-labelledby="guide-title">
+      <button class="modal-close icon-button" aria-label="Close guide"><i data-lucide="x"></i></button
+      ><span class="modal-emblem"><i data-lucide="hand"></i></span>
+      <h2 id="guide-title">Drawing in AirCanvas</h2>
+      <div class="guide-row">
+        <span><i data-lucide="mouse-pointer-2"></i></span>
+        <div>
+          <h3>Start with a stroke</h3>
+          <p>Drag to draw. Pull a ribbon with Move. Use two fingers to turn or zoom.</p>
+        </div>
+      </div>
+      <div class="guide-row">
+        <span><i data-lucide="hand"></i></span>
+        <div>
+          <h3>Use hand tracking</h3>
+          <p>
+            Choose Use camera and load the local model. Pinch your thumb and index finger to draw. Pinch with
+            both hands to turn your sculpture. Spread them to zoom. Move and Orbit also work with one pinch.
+          </p>
+        </div>
+      </div>
+      <div class="guide-row">
+        <span><i data-lucide="wind"></i></span>
+        <div>
+          <h3>Adjust motion</h3>
+          <p>Adjust gravity and breeze, or tap Nudge to move the sculpture.</p>
+        </div>
+      </div>
+      <p class="privacy-note">
+        <i data-lucide="lock-keyhole"></i> Camera frames are processed on your device.
+      </p>
+      <button class="primary-button" id="guide-done">Done <i data-lucide="arrow-right"></i></button>
+    </dialog>
+    <dialog id="export-dialog" class="modal glass export-modal" aria-labelledby="export-title">
+      <button class="modal-close icon-button" aria-label="Close export"><i data-lucide="x"></i></button
+      ><span class="modal-emblem"><i data-lucide="share"></i></span>
+      <h2 id="export-title">Export</h2>
+      <img id="export-preview" alt="Preview of your AirCanvas sculpture" />
+      <div class="export-options">
+        <a class="primary-button" id="save-image" download="AirCanvas.png"
+          ><i data-lucide="image"></i> Save image</a
+        ><a class="secondary-button" id="save-project" download="Sculpture.aircanvas"
+          ><i data-lucide="box"></i> Save sculpture</a
+        ><button class="secondary-button" id="load-project">
+          <i data-lucide="folder-open"></i> Open sculpture
+        </button>
+      </div>
+      <button class="gallery-link" id="present-export">
+        <i data-lucide="maximize-2"></i> View in gallery mode
+      </button>
+      <p class="export-note">Images are PNG. Sculptures stay editable in AirCanvas.</p>
+    </dialog>
+    <dialog
+      id="clear-dialog"
+      class="modal glass clear-modal"
+      aria-labelledby="clear-title"
+      aria-describedby="clear-description"
+    >
+      <span class="modal-emblem"><i data-lucide="sparkles"></i></span>
+      <h2 id="clear-title">Clear this canvas?</h2>
+      <p class="modal-sub" id="clear-description">You can bring it back with Undo.</p>
+      <div class="confirm-actions">
+        <button class="secondary-button" id="clear-cancel">Cancel</button
+        ><button class="primary-button" id="clear-confirm">New canvas</button>
+      </div>
+    </dialog>
+    <dialog id="symmetry-dialog" class="modal glass symmetry-modal" aria-labelledby="symmetry-title">
+      <button class="modal-close icon-button" aria-label="Close symmetry"><i data-lucide="x"></i></button>
+      <span class="modal-emblem"><i data-lucide="git-fork"></i></span>
+      <h2 id="symmetry-title">Symmetry</h2>
+      <p class="modal-sub">Choose how each stroke repeats.</p>
+      <div class="symmetry-options" role="group" aria-label="Drawing symmetry">
+        <button data-symmetry="none" aria-pressed="true">
+          <span class="symmetry-glyph">∿</span
+          ><span><strong>Freehand</strong><small>Follow your own path.</small></span
+          ><span class="option-check">✓</span>
+        </button>
+        <button data-symmetry="mirror" aria-pressed="false">
+          <span class="symmetry-glyph">⋈</span
+          ><span><strong>Mirror</strong><small>Two ribbons, perfectly reflected.</small></span
+          ><span class="option-check">✓</span>
+        </button>
+        <button data-symmetry="radial" aria-pressed="false">
+          <span class="symmetry-glyph">✣</span
+          ><span><strong>Fourfold</strong><small>Let one stroke blossom into four.</small></span
+          ><span class="option-check">✓</span>
+        </button>
+      </div>
+      <p class="subtle-note">Symmetry follows your sculpture’s center, even as you turn it.</p>
+    </dialog>
+    <dialog id="collection-dialog" class="modal glass collection-modal" aria-labelledby="collection-title">
+      <button class="modal-close icon-button" aria-label="Close collection"><i data-lucide="x"></i></button>
+      <div class="collection-heading">
+        <span class="modal-emblem"><i data-lucide="layout-grid"></i></span>
+        <div>
+          <h2 id="collection-title">Your collection</h2>
+          <p class="modal-sub">Save a copy of this sculpture.</p>
+        </div>
+      </div>
+      <div class="collection-current">
+        <div class="current-art">
+          <img id="collection-preview" alt="Your current sculpture" /><button
+            id="present"
+            class="glass"
+            aria-label="Enter gallery mode"
+          >
+            <i data-lucide="maximize-2"></i><span>Gallery mode</span>
+          </button>
+        </div>
+        <form id="collection-save-form">
+          <label for="sculpture-name">Give this one a name</label
+          ><input
+            id="sculpture-name"
+            maxlength="48"
+            autocomplete="off"
+            placeholder="A little daydream"
+            required
+          />
+          <p>Save a new piece. Your current canvas stays right here.</p>
+          <button id="collection-save" class="primary-button" type="submit">
+            <i data-lucide="plus"></i> Add to collection
+          </button>
+        </form>
+      </div>
+      <div class="collection-list-heading">
+        <span>Saved pieces</span><span id="collection-count">0 / 12</span>
+      </div>
+      <p id="collection-message" role="status" class="collection-message"></p>
+      <div id="collection-grid" class="collection-grid"></div>
+      <button id="collection-undo" class="collection-undo" hidden>Undo remove</button>
+      <footer class="collection-footer">
+        <span
+          ><i data-lucide="lock-keyhole"></i> Saved in this browser. Export a copy to keep it elsewhere.</span
+        ><button id="collection-help">Quick tour <i data-lucide="arrow-up-right"></i></button>
+      </footer>
+    </dialog>
+    <section id="presentation" aria-label="Gallery mode" hidden>
+      <div class="gallery-wordmark">AirCanvas <span>Gallery</span></div>
+      <div class="gallery-controls glass">
+        <div>
+          <span class="gallery-eyebrow">IN YOUR GALLERY</span>
+          <h2 id="presentation-title">Bloom</h2>
+        </div>
+        <span class="gallery-divider"></span
+        ><button id="gallery-rotate" class="icon-button" aria-label="Pause rotation" aria-pressed="true">
+          <i data-lucide="pause"></i></button
+        ><button id="gallery-exit">Done <i data-lucide="x"></i></button>
+      </div>
+    </section>
+    <input id="project-file" type="file" accept=".aircanvas,.json,application/json" hidden />
+    <div id="webgl-error" hidden>
+      <h1>WebGL is unavailable.</h1>
+      <p>
+        AirCanvas needs WebGL. Try opening this page in a recent Safari or Chrome with hardware acceleration
+        enabled.
+      </p>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
